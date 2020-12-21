@@ -46,6 +46,8 @@ compliance_rate_p <- 'fill this in'
 
 ```
 
+>
+
 ## Estimate the CACE Several Ways
 
 7. Using a difference in means (i.e. not a linear model), compute the ITT using the appropriate groups' data. Then, divide this ITT by the appropriate compliance rate to produce an estiamte the CACE.  

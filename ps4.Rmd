@@ -5,8 +5,7 @@ date: 12/9/2020
 output: github_document
 ---
 
-```{r}
-# load packages 
+```{r load packages, warning=FALSE}
 library(data.table)
 
 library(sandwich)
@@ -16,18 +15,18 @@ library(knitr)
 library(stargazer)
 ```
 
-```{r, child='./question_1.Rmd'}
+```{r, child='./questions/question_1.Rmd'}
 ```
 
-```{r, child='./question_2.Rmd'}
+```{r, child='./questions/question_2.Rmd'}
 ```
 
-```{r, child='./question_3.Rmd'}
+```{r, child='./questions/question_3.Rmd'}
 ```
 
-```{r, child='./question_4.Rmd'}
+```{r, child='./questions/question_4.Rmd'}
 ```
 
-```{r, child='./question_5.Rmd'}
+```{r, child='./questions/question_5.Rmd'}
 ```
 

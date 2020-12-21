@@ -34,7 +34,7 @@ These variable names are horrible. Do two things:
 - Rename the smallest set of variables that you think you might use to something more useful. (You can use `data.table::setnames` to do this.) 
 - For the variables that you think you might use; check that the data makes sense; 
 
-When you make these changes, take care to make these changes in a way that is reproducable. In doing so, ensure that nothing is positionally indexed, since the orders of columns might change in the source data). 
+When you make these changes, take care to make these changes in a way that is reproducible. In doing so, ensure that nothing is positional indexed, since the orders of columns might change in the source data). 
 
 While you're at it, you might as well also modify your `.gitignore` to ignore the data folder. Because you're definitely going to have the data rejected when you try to push it to github. And every time that happens, it is a 30 minute rabbit hole to try and re-write git history. 
 
