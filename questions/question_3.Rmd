@@ -9,7 +9,7 @@ Guan and Green report the results of a canvassing experiment conduced in Beijing
 - One aspect of this experiment threatens to violate the exclusion restriction. At every dorm room they visited, even those where no one answered, canvassers left a leaflet encouraging students to vote. 
 
 ```{r read dorm data}
-d <- fread('./data/Guan_Green_CPS_2006.csv')
+d <- fread('https://ucb-mids-w241.s3-us-west-1.amazonaws.com/Guan_Green_CPS_2006.csv')
 d
 ```
 
