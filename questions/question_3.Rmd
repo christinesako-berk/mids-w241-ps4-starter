@@ -43,7 +43,7 @@ n_control   <- 'fill this in'
 
 ```
   
-3. What is value that you estimate for the treatment effect?
+3. What is the value that you estimate for the treatment effect?
 
 ```{r dorm room ATE}
 dorm_room_ate <- 'fill this in'
@@ -68,3 +68,5 @@ dorm_room_cace <-
 ```  
   
 7. What if the leaflet that was left actually *did* have an effect? Is it possible to estimate a CACE in this case? Why or why not? 
+
+>
