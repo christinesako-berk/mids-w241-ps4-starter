@@ -68,7 +68,7 @@ model_partisan_vs_info <- 'fill this in'
 model_top_two_vs_info  <- 'fill this in'
 ```
 
-5. **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How blocks are there? 
+5. **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How many blocks are there? 
 
 >
 
