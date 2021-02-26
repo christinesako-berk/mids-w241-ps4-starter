@@ -70,6 +70,8 @@ model_top_two_vs_info  <- 'fill this in'
 
 5. **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How blocks are there? 
 
+>
+
 6. **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that evaluates the effect of receiving *any letter*, and includes this block-level information. What happens? Why do you think this happens? If this estimate *would have worked* (that's a hint that we don't think it will), what would the block fixed effects have accomplished?
 
 ```{r going down with the ship!}
@@ -81,8 +83,9 @@ model_block_fx  <- 'fill this in'
 ```{r alternate approach}
 model_block_average <- 'fill this in'
 f_test_results      <- 'fill this in'
+
 ```
 
 7. Doesn't this feel like using a bad-control in your regression? Has the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Have the standard errors on the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Why is this OK to do?
 
->
+> 

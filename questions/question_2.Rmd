@@ -1,4 +1,4 @@
-# 3. Fun with the placebo
+# 2. Fun with the placebo
 
 The table below summarizes the data from a political science experiment on voting behavior. Subjects were randomized into three groups: a baseline control group (not contacted by canvassers), a treatment group (canvassers attempted to deliver an encouragement to vote), and a placebo group (canvassers attempted to deliver a message unrelated to voting or politics).
 
@@ -35,6 +35,11 @@ compliance_rate_p <- 'fill this in'
 
 4. Are the proportions in parts (1) and (2) statistically significantly different from each other? Provide *a test* and n description about why you chose that particular test, and why you chose that particular set of data. 
 
+```{r proportions difference}
+proportions_difference_test <- 'fill this in'
+```
+
+>
 
 5. What critical assumption does this comparison of the two groups' compliance rates test? Given what you learn from the test, how do you suggest moving forward with the analysis for this problem? 
 
@@ -43,10 +48,10 @@ compliance_rate_p <- 'fill this in'
 6. Estimate the CACE of receiving the placebo. Is the estimate consistent with the assumption that the placebo has no effect on turnout?
 
 ```{r cace of placebo}
-
+cace_estimate <- 'fill this in'
 ```
 
->
+> 
 
 ## Estimate the CACE Several Ways
 
