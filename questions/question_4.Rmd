@@ -7,8 +7,11 @@ Hill and Kousser (2015) report that it is possible to increase the probability t
 Can you replicate their findings? Let's walk through them.
 
 ```{r}
-## d <- fread('http://ischool.berkeley.edu/~d.alex.hughes/data/hill_kousser_analysisFile.csv')
-## head(d)
+number_rows <- 100 # you should change this for your answer. full points for full data
+
+d <- data.table::fread(
+  file = 'https://ucb-mids-w241.s3-us-west-1.amazonaws.com/hill_kousser_analysis_file.csv', 
+  nrows = number_rows)
 ```
 
 (As an aside, you'll note that this takes some time to download. One idea is to save a copy locally, rather than continuing to read from the internet. One problem with this idea is that you might be tempted to make changes to this cannonical data; changes that wouldn't be reflected if you were to ever pull a new copy from the source tables. One method of dealing with this is proposed by [Cookiecutter data science](https://drivendata.github.io/cookiecutter-data-science/#links-to-related-projects-and-references).)
@@ -65,17 +68,21 @@ model_partisan_vs_info <- 'fill this in'
 model_top_two_vs_info  <- 'fill this in'
 ```
 
-5. **Blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data. How many?
+5. **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How blocks are there? 
 
 6. **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that evaluates the effect of receiving *any letter*, and includes this block-level information. What happens? Why do you think this happens? If this estimate *would have worked* (that's a hint that we don't think it will), what would the block fixed effects have accomplished?
 
 ```{r going down with the ship!}
-
+model_block_fx  <- 'fill this in'
 ```
 
 6. Even though we can't estimate this fixed effects model directly, we can get the same information and model improvement if we're *just a little bit clever*. Create a new variable that is the *average turnout within a block* and attach this back to the data.table. Use this new variable in a regression that regresses voting on `any_letter` and this new `block_average`. Then, using an F-test, does the increased information from all these blocks improve the performance of the *causal* model? Use an F-test to check. 
 
-```{r}
+```{r alternate approach}
+model_block_average <- 'fill this in'
+f_test_results      <- 'fill this in'
 ```
 
 7. Doesn't this feel like using a bad-control in your regression? Has the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Have the standard errors on the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Why is this OK to do?
+
+>

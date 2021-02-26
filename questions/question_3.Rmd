@@ -64,7 +64,7 @@ p_value <- 'fill this in'
 6. Assume that the leaflet (which was left in case nobody answered the door) had no effect on turnout. Estimate the CACE either using ITT and ITT_d or using a set of linear models. What is the CACE, the estimated standard error of the CACE, and the p-value of the test you conduct?  
   
 ```{r dorm room cace}
-dorm_room_cace <- 
+dorm_room_cace <- 'fill this in'
 ```  
   
 7. What if the leaflet that was left actually *did* have an effect? Is it possible to estimate a CACE in this case? Why or why not? 
