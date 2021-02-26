@@ -10,7 +10,7 @@ Can you replicate their findings? Let's walk through them.
 number_rows <- 100 # you should change this for your answer. full points for full data
 
 d <- data.table::fread(
-  file = 'https://ucb-mids-w241.s3-us-west-1.amazonaws.com/hill_kousser_analysis_file.csv', 
+  input = 'https://ucb-mids-w241.s3-us-west-1.amazonaws.com/hill_kousser_analysis_file.csv', 
   nrows = number_rows)
 ```
 
