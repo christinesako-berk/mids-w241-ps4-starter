@@ -2,10 +2,10 @@
 title: 'Experiments and Causality: Problem Set #4'
 author: 'Alex, Scott & Micah'
 date: 12/9/2020
-output: github_document
+output: pdf_document
 ---
 
-```{r load packages, warning=FALSE}
+```{r load packages, warning=FALSE, message = FALSE}
 library(data.table)
 
 library(sandwich)
