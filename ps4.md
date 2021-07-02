@@ -8,28 +8,13 @@ library(data.table)
 
 library(sandwich)
 library(lmtest)
-```
 
-    ## Loading required package: zoo
-
-    ## 
-    ## Attaching package: 'zoo'
-
-    ## The following objects are masked from 'package:base':
-    ## 
-    ##     as.Date, as.Date.numeric
-
-``` r
-library(knitr)
 library(stargazer)
+library(ggplot2)
+library(magrittr)
+
+library(knitr)
 ```
-
-    ## 
-    ## Please cite as:
-
-    ##  Hlavac, Marek (2018). stargazer: Well-Formatted Regression and Summary Statistics Tables.
-
-    ##  R package version 5.2.2. https://CRAN.R-project.org/package=stargazer
 
 # 1. Noncompliance in Recycling Experiment
 
@@ -92,7 +77,7 @@ the truth.
 1.  Does your answer change depending on whether you choose to focus on
     the ITT or the CACE?
 
-# 3. Fun with the placebo
+# 2. Fun with the placebo
 
 The table below summarizes the data from a political science experiment
 on voting behavior. Subjects were randomized into three groups: a
@@ -139,13 +124,21 @@ compliance_rate_p <- 'fill this in'
     why you chose that particular test, and why you chose that
     particular set of data.
 
-2.  What critical assumption does this comparison of the two groups’
+``` r
+proportions_difference_test <- 'fill this in'
+```
+
+1.  What critical assumption does this comparison of the two groups’
     compliance rates test? Given what you learn from the test, how do
     you suggest moving forward with the analysis for this problem?
 
 1.  Estimate the CACE of receiving the placebo. Is the estimate
     consistent with the assumption that the placebo has no effect on
     turnout?
+
+``` r
+cace_estimate <- 'fill this in'
+```
 
 ## Estimate the CACE Several Ways
 
@@ -184,18 +177,9 @@ cace_subset_model <- 'fill this in'
     confidence that these methods are working well. If not, what
     explains why these estimators are producing different estimates?
 
-1.  In class we discussed that the rate of compliance determines whether
-    one or another design is more efficient. (You can review the
-    textbook expectation on page 162 of *Field Experiments*)). Given the
-    compliance rate in this study, which design *should* provide a more
-    efficient estimate of the treatment effect?
+# 3. **Optional** Turnout in Dorms
 
-1.  When you apply what you’ve said in part (11) against the data that
-    you are working with, does the {placebo vs. treatment} or the
-    {control vs. treatment} comparison produce an estimate with smaller
-    standard errors?
-
-# 3. Turnout in Dorms
+This question is optional.
 
 Guan and Green report the results of a canvassing experiment conduced in
 Beijing on the eve of a local election. Students on the campus of Peking
@@ -254,8 +238,8 @@ dorm_model <- 'fill this in'
 ## Use Randomization Inference
 
 1.  How many people are in treatment and control? Does this give you
-    insight into how the scientists might have randomized? As ususal,
-    include a narrative setence after your code.
+    insight into how the scientists might have randomized? As usual,
+    include a narrative sentence after your code.
 
 ``` r
 n_treatment <- 'fill this in'
@@ -266,7 +250,7 @@ n_control   <- 'fill this in'
     to take into account the fact that random assignment was clustered
     by dorm room.
 
-2.  What is value that you estimate for the treatment effect?
+2.  What is the value that you estimate for the treatment effect?
 
 ``` r
 dorm_room_ate <- 'fill this in'
@@ -304,6 +288,19 @@ dorm_room_cace <- 'fill this in'
 We’re sorry; it is just that the outcome and treatment spaces are so
 clear!
 
+This question allows you to scope the level of difficulty that you want
+to take on.
+
+-   If you keep the number of rows at 100,000 this is pretty
+    straightforward, and you should be able to complete your work on the
+    r.datahub.
+-   But, the real fun is when you toggle on the full dataset; in the
+    full dataset there are about 4,000,000 rows that you have to deal
+    with. This is too many to work on the r.datahub. But if you’re
+    writing using `data.table` and use a docker image or a local install
+    either on your own laptop or a cloud provider, you should be able to
+    complete this work.
+
 Hill and Kousser (2015) report that it is possible to increase the
 probability that someone votes in the California *Primary Election*
 simply by sending them a letter in the mail. This is kind of surprising,
@@ -315,17 +312,18 @@ garbage.”)
 Can you replicate their findings? Let’s walk through them.
 
 ``` r
-number_rows <- 100 # you should change this for your answer. full points for full data
+number_of_rows <- 100000
+# number_of_rows <- Inf
 
 d <- data.table::fread(
   input = 'https://ucb-mids-w241.s3-us-west-1.amazonaws.com/hill_kousser_analysis_file.csv', 
-  nrows = number_rows)
+  nrows = number_of_rows)
 ```
 
 (As an aside, you’ll note that this takes some time to download. One
 idea is to save a copy locally, rather than continuing to read from the
 internet. One problem with this idea is that you might be tempted to
-make changes to this cannonical data; changes that wouldn’t be reflected
+make changes to this canonical data; changes that wouldn’t be reflected
 if you were to ever pull a new copy from the source tables. One method
 of dealing with this is proposed by [Cookiecutter data
 science](https://drivendata.github.io/cookiecutter-data-science/#links-to-related-projects-and-references).)
@@ -372,6 +370,56 @@ ignore the data folder. Because you’re definitely going to have the data
 rejected when you try to push it to github. And every time that happens,
 it is a 30 minute rabbit hole to try and re-write git history.
 
+``` r
+setnames(
+  x = d,
+  old = c("age.in.14", "Party", "Gender", "block.num", "treatment.assign", "yvar"),
+  new = c("age",       "party", "gender", "block",     "treatment",        "vote")
+)
+```
+
+``` r
+three_party_labeler <- function(x) { 
+  party <- ifelse(
+    x == 'DEM', 'DEM', 
+    ifelse(
+      x == 'REP', 'REP', 
+      'OTHER'))
+  return(party)
+}
+
+d[ , three_party := three_party_labeler(party)]
+```
+
+``` r
+d[ , treatment_f := factor(treatment)]
+d[ , any_letter  := treatment_f != 'Control' ]
+```
+
+Let’s start by showing some of the features about the data. There are
+100,000 observations. Of these, 53,412 identify as Democrats (53.412
+percent); 12,444) identify as Republicans (12.444 percent); and, 34,144)
+neither identify as Democrat or Republican (34.144 percent).
+
+``` r
+d %>% 
+  ggplot() + 
+  aes(x = age, color = three_party) + 
+  geom_density() + 
+  scale_x_continuous(limits = c(17, 100)) + 
+  labs(
+    title = 'Ages of Party Reporters', 
+    subtitle = 'Republicans have more support among older voters', 
+    x = 'Age', y = 'Percent of Voters', 
+    color = 'Party ID', 
+    caption = '"OTHER" include all party preferences, including No Party Preference.'
+  ) 
+```
+
+    ## Warning: Removed 66 rows containing non-finite values (stat_density).
+
+![](ps4_files/figure-gfm/unnamed-chunk-8-1.png)<!-- -->
+
 ## Some questions!
 
 1.  **A Simple Treatment Effect**: Load the data and estimate a `lm`
@@ -381,28 +429,24 @@ it is a 30 minute rabbit hole to try and re-write git history.
     compared to a single condition “control”. Report robust standard
     errors, and include a narrative sentence or two after your code.
 
-``` r
-model_simple <- 'fill this in'
-```
+> ‘Fill in here’
 
 1.  **Specific Treatment Effects**: Suppose that you want to know
     whether different letters have different effects. To begin, what are
     the effects of each of the letters, as compared to control? Estimate
     an appropriate linear model and use robust standard errors.
 
-``` r
-model_letters <- 'fill this in'
-```
-
-1.  Does the increased flexibilitiy of a different treatment effect for
+2.  Does the increased flexibilitiy of a different treatment effect for
     each of the letters improve the performance of the model? Test,
     using an F-test. What does the evidence suggest, and what does this
     mean about whether there **are** or **are not** different treatment
     effects for the different letters?
 
 ``` r
-model_anova <- 'fill this in'
+# anova()
 ```
+
+> Fill in here, what do you see.
 
 1.  **More Specific Treatment Effects** Is one message more effective
     than the others? The authors have drawn up this design as a
@@ -413,18 +457,17 @@ model_anova <- 'fill this in'
     both tests and include a short narrative statement after your
     estimates.
 
-``` r
-model_partisan_vs_info <- 'fill this in'
-model_top_two_vs_info  <- 'fill this in'
-```
+> Fill in here
 
 1.  **Blocks? We don’t need no stinking blocks?** The blocks in this
     data are defined in the `block.num` variable (which you may have
     renamed). There are a *many* of blocks in this data, none of them
-    are numerical – they’re all category indicators. How blocks are
+    are numerical – they’re all category indicators. How many blocks are
     there?
 
-2.  **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that
+> So many blocks! There are 283 if we count them all.
+
+1.  **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that
     evaluates the effect of receiving *any letter*, and includes this
     block-level information. What happens? Why do you think this
     happens? If this estimate *would have worked* (that’s a hint that we
@@ -432,7 +475,14 @@ model_top_two_vs_info  <- 'fill this in'
     accomplished?
 
 ``` r
-model_block_fx  <- 'fill this in'
+##
+## SAVE YOUR CODE: before you run the next lines, because it's going 
+##                 to crash you if you're on the r.datahub.
+##                 ... but why does it crash you?
+## 
+
+## model_block_fx  <- d[ , .(vote, any_letter, block)][ , lm(vote ~ any_letter + factor(block))]
+# Error: vector memory exhausted (limit reached?)
 ```
 
 1.  Even though we can’t estimate this fixed effects model directly, we
@@ -444,16 +494,40 @@ model_block_fx  <- 'fill this in'
     does the increased information from all these blocks improve the
     performance of the *causal* model? Use an F-test to check.
 
-``` r
-model_block_average <- 'fill this in'
-f_test_results      <- 'fill this in'
-```
-
-1.  Doesn’t this feel like using a bad-control in your regression? Has
+2.  Doesn’t this feel like using a bad-control in your regression? Has
     the treatment coefficient changed from when you didn’t include the
     `block_average` measure to when you did? Have the standard errors on
     the treatment coefficient changed from when you didn’t include the
     `block_average` measure to when you did? Why is this OK to do?
+
+> Fill in here
+
+``` r
+# stargazer(
+#   fill in with your models
+#   type = 'text'
+# )
+```
+
+> Fill in here
+
+``` r
+setkeyv(x = d, cols = 'block')
+
+d[block > 0 , .(
+      prop_control  = mean(treatment_f == 'Control'), 
+      prop_info     = mean(treatment_f == 'Election info'), 
+      prop_top_two  = mean(treatment_f == 'Top-two info'), 
+      prop_partisan = mean(treatment_f == 'Partisan')), 
+    keyby = .(block)] %>% 
+  melt(data = ., id.vars = 'block') %>% 
+    ggplot() + 
+      aes(x = block, y = value, color = variable) + 
+      geom_point() + 
+      facet_wrap(facets = vars(variable), nrow = 2, ncol = 2, scales = 'free')
+```
+
+![](ps4_files/figure-gfm/plot%20assessing%20good/bad%20control-1.png)<!-- -->
 
 # Consider Designs
 
@@ -467,11 +541,11 @@ reasoning.
     treatment and control. After you randomize, you learn that some
     treatment-group members are friends with control-group members IRL.
 
-2.  As we’re writing this question, end-of-year bonuses are being given
-    out in people’s companies. (This is not a concept we have in the
-    program – each day with your smiling faces is reward enough – and
-    who needs money anyways?) Suppose that you’re interested in knowing
-    whether this is a good idea from the point of view of worker
-    productivity and so you agree to randomly assign bonuses to some
-    people. *What might happen to your estimated treatment effects if
-    people learn about the bonuses that others have received?*
+1.  As we’re writing this question, summer bonuses are being given out
+    in people’s companies. (This is not a concept we have in the program
+    – each day with your smiling faces is reward enough – and who needs
+    money anyways?) Suppose that you’re interested in knowing whether
+    this is a good idea from the point of view of worker productivity
+    and so you agree to randomly assign bonuses to some people. *What
+    might happen to your estimated treatment effects if people learn
+    about the bonuses that others have received?*

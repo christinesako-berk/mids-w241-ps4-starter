@@ -2,7 +2,7 @@
 title: 'Experiments and Causality: Problem Set #4'
 author: 'Alex, Scott & Micah'
 date: 12/9/2020
-output: pdf_document
+output: github_document
 ---
 
 ```{r load packages, warning=FALSE, message = FALSE}
@@ -11,8 +11,11 @@ library(data.table)
 library(sandwich)
 library(lmtest)
 
-library(knitr)
 library(stargazer)
+library(ggplot2)
+library(magrittr)
+
+library(knitr)
 ```
 
 ```{r, child='./questions/question_1.Rmd'}
@@ -21,12 +24,12 @@ library(stargazer)
 ```{r, child='./questions/question_2.Rmd'}
 ```
 
-```{r, child='./questions/question_3.Rmd'}
+```{r, child='./questions/question_3_optional.Rmd'}
 ```
 
 ```{r, child='./questions/question_4.Rmd'}
 ```
 
-```{r, child='./questions/question_5.Rmd'}
+```{r, child='./questions/question_5_optional.Rmd'}
 ```
 
