@@ -28,6 +28,7 @@ Here are definitions for what is in that data:
 
 ```{r dorm itt}
 dorm_model <- 'fill this in'
+dorm_model$se
 ```
 
 ## Use Randomization Inference  
@@ -48,7 +49,7 @@ n_control   <- 'fill this in'
 3. What is the value that you estimate for the treatment effect?
 
 ```{r dorm room ATE}
-dorm_room_ate <- 'fill this in'
+dorm_room_cace <- 'fill this in'
 ```
   
 4. What are the 2.5% and 97.5% quantiles of this distribution? 
