@@ -4,15 +4,15 @@ We're sorry; it is just that the outcome and treatment spaces are so clear!
 
 This question allows you to scope the level of difficulty that you want to take on. 
 
-- If you keep the number of rows at 10,000 this is pretty straight forward, and you should be able to complete your work on the r.datahub. 
-- But, the real fun is when you toggle on the full dataset; in the full dataset there are about 4,000,000 rows that you have to deal with. This is too many to work on the r.datahub, but if you're writing using `data.table` and use a docker image either on your own laptop or a cloud provider, you should be able to complete this work. 
+- If you keep the number of rows at 100,000 this is pretty straightforward, and you should be able to complete your work on the r.datahub. 
+- But, the real fun is when you toggle on the full dataset; in the full dataset there are about 4,000,000 rows that you have to deal with. This is too many to work on the r.datahub. But if you're writing using `data.table` and use a docker image or a local install either on your own laptop or a cloud provider, you should be able to complete this work. 
 
 Hill and Kousser (2015) report that it is possible to increase the probability that someone votes in the California *Primary Election* simply by sending them a letter in the mail. This is kind of surprising, because who even reads the mail anymore anyways? (Actually, if you talk with folks who work in the space, they'll say, "We know that everybody throws our mail away; we just hope they see it on the way to the garbage.")
 
 Can you replicate their findings? Let's walk through them.
 
 ```{r}
-number_of_rows <- 10000
+number_of_rows <- 100000
 # number_of_rows <- Inf
 
 d <- data.table::fread(
@@ -49,8 +49,8 @@ While you're at it, you might as well also modify your `.gitignore` to ignore th
 
 ```{r set names}
 setnames(
-  x = d, 
-  old = c("age.in.14", "Party", "Gender", "block.num", "treatment.assign", "yvar"), 
+  x = d,
+  old = c("age.in.14", "Party", "Gender", "block.num", "treatment.assign", "yvar"),
   new = c("age",       "party", "gender", "block",     "treatment",        "vote")
 )
 ```
@@ -100,60 +100,32 @@ d %>%
 1. **A Simple Treatment Effect**: Load the data and estimate a `lm` model that compares the rates of turnout in the control group to the rate of turnout among anybody who received *any* letter. This model combines all the letters into a single condition -- "treatment" compared to a single condition "control". Report robust standard errors, and include a narrative sentence or two after your code.  
 
 ```{r effect of receiving a letter, message = FALSE, warning = FALSE} 
-model_simple <- d[ , lm(vote ~ any_letter)]
-model_simple$rse <- sqrt(diag(vcovHC(model_simple)))
 
-stargazer(
-  model_simple, type = 'text', 
-  se = list(model_simple$rse)
-)
 ```
 
-There is about a one-half of one percentage point effect of being sent any of these letters -- people who receive letters are 0.05 percentage points more likely to vote. On the one hand, that's a really small effect; but, on the other hand, if such a letter had been sent to every person in the study, it would mean `r format(0.005 * d[ , .N], big.mark = ',')` more people would have voted in this election. 
+> 'Fill in here' 
 
 2. **Specific Treatment Effects**: Suppose that you want to know whether different letters have different effects. To begin, what are the effects of each of the letters, as compared to control? Estimate an appropriate linear model and use robust standard errors. 
 
 ```{r effect of receiving specific letters, warning = FALSE} 
-model_letters <- d[ , lm(vote ~ treatment_f)]
-model_letters$rse <- sqrt(diag(vcovHC(model_letters)))
 
-stargazer(
-  model_simple, model_letters, 
-  type = 'text',
-  se = list(model_simple$rse, model_letters$rse),
-  covariate.labels  = c('Any Letter', 'Election Info', 'Partisan', 'Top-Two Info', 'Intercept')
-  )
 ```
 
 3. Does the increased flexibilitiy of a different treatment effect for each of the letters improve the performance of the model? Test, using an F-test. What does the evidence suggest, and what does this mean about whether there **are** or **are not** different treatment effects for the different letters?
 
 ```{r f-test}
-model_anova <- anova(model_letters, model_simple)
-model_anova
+# anova()
 ```
 
-We see that the p-value that we generate from this comparison is `r model_anova$'Pr(>F)'[2]`. A p-value of this level is above the threshold to reject the null hypothesis that all of the letters have the same effect, and so we fail to reject this null. This suggests that the increased flexibility does **not** produce any better fit in the model; that is, while each of these treatment effects are significantly different from zero, they are not significantly different from one another. We'll test this further in the next question part. 
-
+> Fill in here, what do you see. 
 
 4. **More Specific Treatment Effects** Is one message more effective than the others? The authors have drawn up this design as a full-factorial design. Write a *specific* test for the difference between the *Partisan* message and the *Election Info* message. Write a *specific* test for the difference between *Top-Two Info* and the *Election Info* message. Report robust standard errors on both tests and include a short narrative statement after your estimates. 
 
 ```{r specific treatment effects, warning = FALSE}
-d[ , table(treatment_f)]
-model_partisan_vs_info <- d[treatment_f %in% c('Partisan', 'Election info'), lm(vote ~ treatment_f)]
-model_top_two_vs_info  <- d[treatment_f %in% c('Top-two info', 'Election info'), lm(vote ~ treatment_f)]
 
-get_rse <- function(model) { 
-  sqrt(diag(vcovHC(model)))
-}
-
-stargazer(
-  model_partisan_vs_info, model_top_two_vs_info, 
-  se = list(get_rse(model_partisan_vs_info), get_rse(model_top_two_vs_info)), 
-  type = 'text'
-)
 ```
 
-> These are testing for differences between two different sets of treatments, and the test is reporting that there is **very** little difference between how different treatment message are affecting people's vote. All of this is to say, it *sure* seems like receiving any letter causes people to react about the same as receiving any other letter. To be honest, when we were writing this paper, and doing this analysis, this caused us to really, really closely look at whether our randomization had somehow gone wrong, although we couldn't fine any such effect. 
+> Fill in here 
 
 5. **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How many blocks are there? 
 
@@ -162,34 +134,36 @@ stargazer(
 6. **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that evaluates the effect of receiving *any letter*, and includes this block-level information. What happens? Why do you think this happens? If this estimate *would have worked* (that's a hint that we don't think it will), what would the block fixed effects have accomplished?
 
 ```{r going down with the ship!}
-# model_block_fx  <- d[ , .(vote, any_letter, block)][ , lm(vote ~ any_letter + factor(block))]
-# i thought i could get it... nope. 
+##
+## SAVE YOUR CODE: before you run the next lines, because it's going 
+##                 to crash you if you're on the r.datahub.
+##                 ... but why does it crash you?
+## 
+
+## model_block_fx  <- d[ , .(vote, any_letter, block)][ , lm(vote ~ any_letter + factor(block))]
 # Error: vector memory exhausted (limit reached?)
 ```
 
 6. Even though we can't estimate this fixed effects model directly, we can get the same information and model improvement if we're *just a little bit clever*. Create a new variable that is the *average turnout within a block* and attach this back to the data.table. Use this new variable in a regression that regresses voting on `any_letter` and this new `block_average`. Then, using an F-test, does the increased information from all these blocks improve the performance of the *causal* model? Use an F-test to check. 
 
 ```{r alternate approach}
-model_block_average <- d[ , block_mean := mean(vote), by = .(block)][ , lm(vote ~ any_letter + block_mean)]
-f_test_results      <- anova(model_block_average, model_simple, test = "F")
 
 ```
 
 7. Doesn't this feel like using a bad-control in your regression? Has the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Have the standard errors on the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Why is this OK to do?
 
-> It feels *so* much like a bad control! But, if it were a bad control, then it would change what we estimate for the treatment effect. The thing is, it hasn't here. 
+> Fill in here
 
 ```{r compare models}
-stargazer(
-  model_simple, model_block_average, 
-  style = 'all',
-  type = 'text'
-)
+# stargazer(
+#   fill in with your models
+#   type = 'text'
+# )
 ```
 
-> Why not? Well, one way of seeing why not is that when we designed the randomization, we made it so that the blocks were all randomized into the same proportion of treatment. 
+> Fill in here
 
-```{r}
+```{r plot assessing good/bad control}
 setkeyv(x = d, cols = 'block')
 
 d[block > 0 , .(
@@ -204,22 +178,3 @@ d[block > 0 , .(
       geom_point() + 
       facet_wrap(facets = vars(variable), nrow = 2, ncol = 2, scales = 'free')
 ```
-
-> This just means that **even if** including this block average were a bad control (it could be because it is measured after treatment) there is no covariance between the block number and the treatment assignment rate in it -- which means that there is no problem with using this variable in the regression.  
-> 
-> Another way of seeing this might be using another method that doesn't rely on inverting the matrix, and instead uses a different algorithm. One such method might be using Maximum Likelihood Estimation; in this particular case, it still isn't going to work because it is likely to swamp the system. 
-> 
-> A third way is using a method described by Simen Gaure (https://cran.r-project.org/web/packages/lfe/vignettes/lfehow.pdf) and implemented in the package `lfe`. 
-
-```{r}
-model_lfe <- d[ , lfe::felm(vote ~ any_letter | factor(block))]
-```
-
-```{r}
-stargazer(
-  model_simple, model_block_average, model_lfe, 
-  type = 'text'
-)
-```
-
-
