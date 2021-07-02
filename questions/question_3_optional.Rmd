@@ -1,4 +1,6 @@
-# 3. Turnout in Dorms
+# 3. **Optional** Turnout in Dorms
+
+This question is optional.
 
 Guan and Green report the results of a canvassing experiment conduced in Beijing on the eve of a local election. Students on the campus of Peking University were randomly assigned to treatment or control groups. 
 
@@ -30,7 +32,7 @@ dorm_model <- 'fill this in'
 
 ## Use Randomization Inference  
 
-1. How many people are in treatment and control? Does this give you insight into how the scientists might have randomized? As ususal, include a narrative setence after your code.   
+1. How many people are in treatment and control? Does this give you insight into how the scientists might have randomized? As usual, include a narrative sentence after your code.   
 
 ```{r people in treatment} 
 n_treatment <- 'fill this in'
