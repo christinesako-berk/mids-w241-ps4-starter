@@ -1,79 +1,25 @@
-# 1. Noncompliance in Recycling Experiment 
+# Consider Designs 
 
 ```{problem_description}
-Suppose that you want to conduct a study of recycling behavior. A number of undergraduate students are hired to walk door to door and provide information about the benefits of recycling to people in the treatment group. Here are some facts about how the experiment was actually carried out.  
-
-- 1,500 households are assigned to the treatment group. 
-- The undergrads tell you that they successfully managed to contact 700 households. 
-- The control group had 3,000 households (not contacted by any undergraduate students). 
-- The subsequent recycling rates (i.e. the outcome variable) are computed and you find that 500 households in the treatment group recycled. In the control group, 600 households recycled.
+Determine the direction of bias in estimating the ATE for each of the following situations when we randomize at the individual level.  Do we over-estimate, or underestimate? Briefly but clearly explain your reasoning.
 ```
 
-A. What is the ITT? Do the work to compute it, and store it into the object `recycling_itt`.  Provide a short narrative using inline R code, such as `r inline_reference`.  
+## Game night!
+Suppose that you're advertising a board-game or online game to try and increase sales. You decide to individually randomly-assign into treatment and control. After you randomize, you learn that some treatment-group members are friends with control-group members IRL. 
 
-```{r recycling itt, include=TRUE} 
-recycling_itt <- 'fill this in'
-```
+- What is the causal quantity that you would have **liked** to estimate? 
+- What is the causal quantity that you have **in fact** estimated? 
+- Is there any relationship between the two? Do you think that what you have estimated will be higher, lower, or about the same effect as the causal quantity that you would have liked to estimate?
 
-**Narrative: ...**
+**Answer:** ...
 
+## Bonus time!
+As we're writing this question, end-of-year bonuses are being given out in people's companies. (This is not a concept we your instructors have in the program -- each day with your smiling faces is reward enough -- and who needs money anyways?) 
 
+Suppose that you're interested in knowing whether this is a good idea from the point of view of worker productivity and so you agree to randomly assign bonuses to some people. 
 
+- What is the causal quantity that you would have **liked** to estimate? 
+- What is the causal quantity that you have **in fact** estimated? 
+- Is there any relationship between the two? Do you think that what you have estimated will be higher, lower, or about the same effect as the causal quantity that you would have liked to estimate?
 
-B. What is the CACE? Do the work to compute it, and store it into the object `recycling_cace`.  Provide a short narrative using inline R code.  
-
-```{r recycling cace, include=TRUE} 
-recycling_cace <- 'fill this in'
-```
-
-**Narrative: ...**
-
-
-
-
-```{problem_description}
-There appear to be some inconsistencies regarding how the undergraduates actually carried out the instructions they were given. 
-
-- One of the students, Mike, tells you that they actually lied about the the number of contacted treatment households and that the true number was 500. 
-- Another student, Andy, tells you that the true number was actually 600.
-```
-
-C. What is the CACE if Mike is correct?  Provide a short narrative using inline R code.
-
-```{r cace mike, include=TRUE} 
-cace_mike <- 'fill this in'
-```
-
-**Narrative: ...**
-
-
-
- 
-D. What is the CACE if Andy is correct? Provide a short narrative using inline R code.
-
-```{r cace andy, include=TRUE}
-cace_andy <- 'fill this in'
-```
-
-**Narrative: ...**
-
-
-
-
-```{problem_description}
-For the rest of this question, suppose that **in fact** Mike was telling the truth.  
-```
-  
-E. What was the impact of the undergraduates’s false reporting on our estimates of the treatment’s effectiveness?
-
-**Answer: ...**
-
-
-
-  
-F. Does your answer change depending on whether you choose to focus on the ITT or the CACE?
-
-**Answer: ...**
-
-
-
+**Answer:** ...

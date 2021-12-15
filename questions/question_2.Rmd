@@ -1,116 +1,70 @@
-# 2. Fun with the placebo
+# Noncompliance in Recycling Experiment 
 
 ```{problem_description}
-The table below summarizes the data from a political science experiment on voting behavior. Subjects were randomized into three groups: a baseline control group (not contacted by canvassers), a treatment group (canvassers attempted to deliver an encouragement to vote), and a placebo group (canvassers attempted to deliver a message unrelated to voting or politics).
+Suppose that you want to conduct a study of recycling behavior. A number of undergraduate students are hired to walk door to door and provide information about the benefits of recycling to people in the treatment group. Here are some facts about how the experiment was actually carried out.  
+
+- 1,500 households are assigned to the treatment group. 
+- The undergrads tell you that they successfully managed to contact 700 households. 
+- The control group had 3,000 households (not contacted by any undergraduate students). 
+- The subsequent recycling rates (i.e. the outcome variable) are computed and you find that 500 households in the treatment group recycled. In the control group, 600 households recycled.
 ```
 
-```{r, echo=FALSE}
-summary_table <- data.table(
-  'Assignment' = c('Baseline', 'Treatment', 'Treatment', 'Placebo', 'Placebo'), 
-  'Treated?'   = c('No', 'Yes', 'No', 'Yes', 'No'), 
-  'N'          = c(2463, 512, 1898, 476, 2108), 
-  'Turnout'    = c(.3008, .3890, .3160, .3002, .3145)
-)
+## Intent to treat effect
+What is the ITT? Do the work to compute it, and store it into the object `recycling_itt`.  Provide a short narrative using inline R code, such as `r inline_reference`.
 
-kable(summary_table)
-``` 
-
-A. Construct a data set that would reproduce the table. (Too frequently we receive data that has been summarized up to a level that is not useful for our analysis. Here, we're asking you to "un-summarize" the data to conduct the rest of the analysis for this question.)
-
-```{r construct placebo data, include=TRUE}
-d <- data.table('fill this in')
+```{r recycling itt, include=TRUE} 
+recycling_itt <- 'fill this in'
 ```
 
+**Answer:** ...
 
-B. Estimate the proportion of compliers by using the data on the treatment group.  Provide a short narrative using inline R code, such as `r inline_reference`.  
+## Compliers average causal effect
+What is the CACE? Do the work to compute it, and store it into the object `recycling_cace`.  Provide a short narrative using inline R code.
 
-```{r treatment group compliance rate, include=TRUE}
-compliance_rate_t <- 'fill this in'
+```{r recycling cace, include=TRUE} 
+recycling_cace <- 'fill this in'
 ```
 
-**Narrative: ...**
+**Answer:** ...
 
+```{problem_description}
+There appear to be some inconsistencies regarding how the undergraduates actually carried out the instructions they were given. 
 
-
-
-C. Estimate the proportion of compliers by using the data on the placebo group.  Provide a short narrative using inline R code.
-
-```{r placebo group compliance rate, include=TRUE}
-compliance_rate_p <- 'fill this in'
+- One of the students, Mike, tells you that they actually lied about the the number of contacted treatment households and that the true number was 500. 
+- Another student, Andy, tells you that the true number was actually 600.
 ```
 
-**Narrative: ...**
+## Mike's CACE
+What is the CACE if Mike is correct?  Provide a short narrative using inline R code.
 
-
-
-
-D. Are the proportions in parts (B) and (C) statistically significantly different from each other? Provide *a test* and a description about why you chose that particular test, and why you chose that particular set of data. 
-
-```{r proportions difference, include=TRUE}
-proportions_difference_test <- 'fill this in'
+```{r cace mike, include=TRUE} 
+cace_mike <- 'fill this in'
 ```
 
-**Narrative: ...**
+**Answer:** ...
 
+## Andy's CACE 
+What is the CACE if Andy is correct? Provide a short narrative using inline R code.
 
-
-
-E. What critical assumption does this comparison of the two groups' compliance rates test? Given what you learn from the test, how do you suggest moving forward with the analysis for this problem? 
-
-**Answer: ...**
-
-
-
-
-F. Estimate the CACE of receiving the placebo. Is the estimate consistent with the assumption that the placebo has no effect on turnout?
-
-```{r cace of placebo, include=TRUE}
-cace_estimate <- 'fill this in'
+```{r cace andy, include=TRUE}
+cace_andy <- 'fill this in'
 ```
 
-**Narrative: ...**
+**Answer:** ...
 
-
-
-
-G. Using a difference in means (i.e. not a linear model), compute the ITT using the appropriate groups' data. Then, divide this ITT by the appropriate compliance rate to produce an estiamte the CACE.  Provide a short narrative using inline R code.    
-
-```{r cace through means, include=TRUE}
-itt        <- 'fill this in'
-cace_means <- 'fill this in'  
+```{problem_description}
+For the rest of this question, suppose that **in fact** Mike was telling the truth.  
 ```
 
-**Narrative: ...**
+## Effect of false reporting
+What was the impact of the undergraduates’s false reporting on our estimates of the treatment’s effectiveness?
 
+**Answer:** ...
 
+## Effect of false reporting... on what quantity?
+Does your answer change depending on whether you choose to focus on the ITT or the CACE?
 
-
-H. Use two separate linear models to estimate the CACE of receiving the treatment by first estimating the ITT and then dividing by $ITT_{D}$. Use the `coef()` extractor and in line code evaluation to write a descriptive statement about what you learn after your code. 
-
-```{r itt / d, include=TRUE}
-itt_model   <- 'fill this in'
-itt_d_model <- 'fill this in'
-```
-
-**Narrative: ...**
-
-
-
-
-I. When a design uses a placebo group, one additional way to estiamte the CACE is possible -- subset to include only compliers in the treatment and placebo groups, and then estimate a linear model. Produce that estimate here. Provide a short narrative using inline R code.  
-
-```{r cace subset, include=TRUE} 
-cace_subset_model <- 'fill this in'
-```
-
-**Narrative: ...**
-
-
-
-
-J. In large samples (i.e. "in expectation") when the design is carried out correctly, we have the expectation that the results from 7, 8, and 9 should be the same. Are they? If so, does this give you confidence that these methods are working well. If not, what explains why these estimators are producing different estimates? 
-
-**Answer: ...**
+**Answer:** ...
 
 
 
