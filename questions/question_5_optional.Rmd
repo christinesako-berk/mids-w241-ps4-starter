@@ -1,4 +1,4 @@
-# 3. **Optional** Turnout in Dorms
+# **Optional** Turnout in Dorms
 
 ```{problem_description}
 This question is optional.
