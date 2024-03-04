@@ -1,11 +1,105 @@
-# Consider Designs 
+# **Optional** Turnout in Dorms
 
-Determine the direction of bias in estimating the ATE for each of the following situations when we randomize at the individual level.  Do we over-estimate, or underestimate? Briefly but clearly explain your reasoning.
+```{problem_description}
+This question is optional.
 
-1. Suppose that you're advertising games -- Among Us? -- to try and increase sales, and you individually randomly-assign people into treatment and control. After you randomize, you learn that some treatment-group members are friends with control-group members IRL. 
+Guan and Green report the results of a canvassing experiment conduced in Beijing on the eve of a local election. Students on the campus of Peking University were randomly assigned to treatment or control groups. 
 
->
+- Canvassers attempted to contact students in their dorm rooms and encourage them to vote. 
+- No contact with the control group was attempted. 
+- Of the 2,688 students assigned to the treatment group, 2,380 were contacted. 
+- A total of 2,152 students in the treatment group voted; of the 1,334 students assigned to the control group, 892 voted. 
+- One aspect of this experiment threatens to violate the exclusion restriction. At every dorm room they visited, even those where no one answered, canvassers left a leaflet encouraging students to vote. 
+```
 
-2. As we're writing this question, summer bonuses are being given out in people's companies. (This is not a concept we have in the program -- each day with your smiling faces is reward enough -- and who needs money anyways?) Suppose that you're interested in knowing whether this is a good idea from the point of view of worker productivity and so you agree to randomly assign bonuses to some people. *What might happen to your estimated treatment effects if people learn about the bonuses that others have received?* 
+```{r read dorm data}
+d <- fread('../data/Guan_Green_CPS_2006.csv')
+d
+```
 
->
+```{problem_description}
+Here are definitions for what is in that data: 
+
+- `turnout` did the person turn out to vote?
+- `treated` did someone at the dorm open the door? 
+- `dormid` a unique ID for the door of the dorm
+- `treatment_group` whether the dorm door was assigned to be treated or not
+```
+## Use Linear Regressions 
+
+1. Estimate the ITT using a linear regression on the appropriate subset of data. Notice that there are two `NA` in the data. Just na.omit to remove these rows so that we are all working with the same data. Given the ways that randomization was conducted, what is the appropriate way to construct the standard errors? 
+
+```{r dorm itt, include=TRUE} 
+dorm_model <- 'fill this in'
+```
+
+## Use Randomization Inference  
+
+1. How many people are in treatment and control? Does this give you insight into how the scientists might have randomized? As usual, include a narrative sentence after your code.   
+
+```{r people in treatment, include=TRUE}  
+n_treatment <- 'fill this in'
+n_control   <- 'fill this in'
+```
+
+**Narrative: ...**
+
+
+
+
+2. Write an algorithm to conduct the Randomization Inference. Be sure to take into account the fact that random assignment was clustered by dorm room.
+
+```{r dorm room randomization inference, include=TRUE} 
+# Use this block for your work
+```
+  
+3. What is the value that you estimate for the treatment effect?
+
+```{r dorm room ATE, include=TRUE} 
+dorm_room_cace <- 'fill this in'
+```
+
+**Narrative: ...**
+
+
+
+ 
+4. What are the 2.5% and 97.5% quantiles of this distribution? 
+
+```{r dorm room ri CI, include=TRUE} 
+dorm_room_ci <- 'fill this in with a length-two vector; first number 2.5%, second number 97.5%'
+```
+
+**Narrative: ...**
+
+
+
+
+5. What is the p-value that you generate for the test: How likely is this treatment effect to have been generated if the sharp null hypothesis were true. 
+  
+```{r dorm room ri p-value, include=TRUE} 
+p_value <- 'fill this in'
+```
+
+**Narrative: ...**
+
+
+
+
+6. Assume that the leaflet (which was left in case nobody answered the door) had no effect on turnout. Estimate the CACE either using ITT and ITT_d or using a set of linear models. What is the CACE, the estimated standard error of the CACE, and the p-value of the test you conduct?  
+  
+```{r dorm room cace, include=TRUE} 
+dorm_room_cace <- 'fill this in'
+```  
+
+**Narrative: ...**
+
+
+
+
+7. What if the leaflet that was left actually *did* have an effect? Is it possible to estimate a CACE in this case? Why or why not? 
+
+**Narrative: ...**
+
+
+
