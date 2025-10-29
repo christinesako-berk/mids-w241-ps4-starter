@@ -1,14 +1,16 @@
 ---
 title: "Problem Set 4"
-author: "Alex, Micah, Scott, and David"
-date: "12/01/2021"
+author: "Christine Sako"
+date: "10/29/2025"
 output:
   pdf_document:
+    latex_engine: xelatex
     number_sections: yes
-name: YOUR NAME HERE
+name: Christine Sako
 ---
 
 ```{r global options, include = FALSE}
+
 knitr::opts_chunk$set(include = FALSE, message = FALSE, warning = FALSE)
 
 knitr::knit_engines$set(problem_description = function(options) {

@@ -3,29 +3,47 @@
 ```{problem_description}
 Suppose that you want to conduct a study of recycling behavior. A number of undergraduate students are hired to walk door to door and provide information about the benefits of recycling to people in the treatment group. Here are some facts about how the experiment was actually carried out.  
 
-- 1,500 households are assigned to the treatment group. 
+- 1,500 households are assigned to the treatment group.
 - The undergrads tell you that they successfully managed to contact 700 households. 
 - The control group had 3,000 households (not contacted by any undergraduate students). 
 - The subsequent recycling rates (i.e. the outcome variable) are computed and you find that 500 households in the treatment group recycled. In the control group, 600 households recycled.
 ```
 
 ## Intent to treat effect
-What is the ITT? Do the work to compute it, and store it into the object `recycling_itt`.  Provide a short narrative using inline R code, such as `r inline_reference`.
+What is the ITT? Do the work to compute it, and store it into the object `recycling_itt`.  Provide a short narrative using inline R code, such as r inline_reference.
 
 ```{r recycling itt, include=TRUE} 
-recycling_itt <- 'fill this in'
+# Defining group sizes
+treated_z <- 1500
+treated_recycled <- 500
+control_z <- 3000
+control_recycled <- 600
+
+# Calculating group means
+treatment_rate <- treated_recycled / treated_z
+control_rate <- control_recycled / control_z
+
+# Calculating ITT
+recycling_itt <- treatment_rate - control_rate
+cat("recycling_itt:", recycling_itt)
 ```
 
-**Answer:** ...
+**Answer:** We calculate the ITT by taking the percentage of those assigned to treatment who recycled (`r `treatment_rate`) and dividing by the percentage of those assigned to control who recycled (`r control_rate`). The resulting ITT is `r round(recycling_itt, 4)`. This shows the effect of the assignment to receiving the recycling information (i.e. assignment to treatment) increased recycling by about `r round(recycling_itt*100, 2)`% on average.
 
 ## Compliers average causal effect
 What is the CACE? Do the work to compute it, and store it into the object `recycling_cace`.  Provide a short narrative using inline R code.
 
-```{r recycling cace, include=TRUE} 
-recycling_cace <- 'fill this in'
+```{r recycling cace, include=TRUE}
+# Calculating compliance rate
+contacted <- 700
+compliance_rate <- contacted / treated_z
+
+# Calculating CACE
+recycling_cace <- recycling_itt / compliance_rate
+cat("recycling_cace:", recycling_cace)
 ```
 
-**Answer:** ...
+**Answer:** We calculate the CACE by taking the ITT (`r round(recycling_itt, 4)`) and dividing it by the compliance rate (`r round(compliance_rate, 4)`). The resulting CACE is `r round(recycling_cace, 4)` and represents the effect of actually being contacted and receiving the recycling information (treatment). This indicates that among those who were actually contacted and given recycling information, recycling increased by about `r round(recycling_cace * 100, 2)`% on average.
 
 ```{problem_description}
 There appear to be some inconsistencies regarding how the undergraduates actually carried out the instructions they were given. 
@@ -37,20 +55,30 @@ There appear to be some inconsistencies regarding how the undergraduates actuall
 ## Mike's CACE
 What is the CACE if Mike is correct?  Provide a short narrative using inline R code.
 
-```{r cace mike, include=TRUE} 
-cace_mike <- 'fill this in'
+```{r cace mike, include=TRUE}
+# Calculating Mike's compliance rate
+contacted_mike <- 500
+compliance_rate_mike <- contacted_mike / treated_z
+
+cace_mike <- recycling_itt / compliance_rate_mike
+cat("cace_mike:", cace_mike)
 ```
 
-**Answer:** ...
+**Answer:** We calculate Mike's CACE by taking the ITT (`r round(recycling_itt, 4)`) and dividing it by the compliance rate based on Mike's reporting (`r round(compliance_rate_mike, 4)`). Mike's resulting CACE is `r round(cace_mike, 4)` and represents the effect of being contacted and receiving the recycling information (treatment, as reported by Mike). This indicates that among those who were contacted and given recycling information as reported by Mike, recycling increased by about `r round(cace_mike * 100, 2)`% on average.
 
 ## Andy's CACE 
 What is the CACE if Andy is correct? Provide a short narrative using inline R code.
 
 ```{r cace andy, include=TRUE}
-cace_andy <- 'fill this in'
+# Calculating Andy's compliance rate
+contacted_andy <- 600
+compliance_rate_andy <- contacted_andy / treated_z
+
+cace_andy <- recycling_itt / compliance_rate_andy
+cat("cace_andy:", cace_andy)
 ```
 
-**Answer:** ...
+**Answer:** We calculate Andy's CACE by taking the ITT (`r round(recycling_itt, 4)`) and dividing it by the compliance rate based on Andy's reporting (`r round(compliance_rate_andy, 4)`). Andy's resulting CACE is `r round(cace_andy, 4)` and represents the effect of being contacted and receiving the recycling information (treatment, as reported by Andy). This indicates that among those who were contacted and given recycling information as reported by Andy, recycling increased by about `r round(cace_andy * 100, 2)`% on average.
 
 ```{problem_description}
 For the rest of this question, suppose that **in fact** Mike was telling the truth.  
@@ -59,12 +87,12 @@ For the rest of this question, suppose that **in fact** Mike was telling the tru
 ## Effect of false reporting
 What was the impact of the undergraduates’s false reporting on our estimates of the treatment’s effectiveness?
 
-**Answer:** ...
+**Answer:** The ITT would not be affected since it does not take into account the actual rate of treatment among those assigned. However, the CACE based on the undergraduate's false reporting is biased toward 0 since we underestimated the true effect on compliers (i.e. the true CACE). This is because some of those who were falsely reported as compliers were in fact not treated, and measuring their outcomes as if they had been treated dilutes the estimated treatment effect. When comparing to the actual number of compliers (as reported by Mike), the CACE based on the number of compliers reported by the undergraduates underestimates the true CACE by `r round(cace_mike - recycling_cace, 4)` in an absolute sense, which is a `r round((cace_mike - recycling_cace) / recycling_cace, 2) * 100`% relative decrease.
 
 ## Effect of false reporting... on what quantity?
 Does your answer change depending on whether you choose to focus on the ITT or the CACE?
 
-**Answer:** ...
+**Answer:** Focusing on the ITT measures the effect of being assigned to the treatment group, regardless of whether or not treatment was actually given (i.e. if participants were successfully contacted and given recycling information). This means any change in reporting as to who was actually contacted (compliers) does not change the ITT, and it remains at (`r round(recycling_itt, 4)`) throughout contact number updates. If we instead focus on the CACE, we are measuring the effect of actually being treated, not just the effect of being assigned to treatment. This means any changes to the reported number of those who were actually contacted will change this estimate. Since the CACE calculation is the ITT divided by the compliance rate, and the ITT remains unchanged, any increase in the number of those contacted increases the compliance rate and consequently lowers the CACE (since we are dividing the same ITT by a larger denominator). If the number of those contacted decreases, the compliance rate is lowered and the resulting CACE goes up (since we are dividing the same ITT by a smaller denominator), which is what we observed when we calculated the CACE using Mike's report of those contacted (the true number of compliers). When using Mike's number, the CACE increases by `r round(cace_mike - recycling_cace, 4)`.
 
 
 

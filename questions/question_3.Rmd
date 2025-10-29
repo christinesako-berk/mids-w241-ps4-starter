@@ -5,6 +5,9 @@ The table below summarizes the data from a political science experiment on votin
 ```
 
 ```{r, echo=FALSE}
+library(data.table)
+library(knitr)
+
 summary_table <- data.table(
   'Assignment' = c('Baseline', 'Treatment', 'Treatment', 'Placebo', 'Placebo'), 
   'Treated?'   = c('No', 'Yes', 'No', 'Yes', 'No'), 
@@ -19,80 +22,168 @@ kable(summary_table)
 Construct a data set that would reproduce the table. (Too frequently we receive data that has been summarized up to a level that is not useful for our analysis. Here, we're asking you to "un-summarize" the data to conduct the rest of the analysis for this question.)
 
 ```{r construct placebo data, include=TRUE}
-d <- data.table('fill this in')
+set.seed(123)
+
+# Initializing empty data table
+d <- data.table()
+
+# Looping over rows in `summary_table` and expanding them
+for(i in 1:nrow(summary_table)) {
+  row <- summary_table[i]
+  
+  # Creating N rows for current group
+  temp <- data.table(
+    Assignment = row$Assignment,
+    Treated = row$Treated,
+    Turnout = rbinom(row$N, size = 1, prob = row$Turnout)
+  )
+  
+  # Appending temp table to main data table
+  d <- rbind(d, temp)
+}
+
+head(d)
 ```
 
 ## Estimate the compliance rate using the treatment group
-Estimate the proportion of compliers by using the data on the treatment group.  Provide a short narrative using inline R code, such as `r inline_reference`.  
+Estimate the proportion of compliers by using the data on the treatment group.  Provide a short narrative using inline R code, such as r inline_reference.  
 
 ```{r treatment group compliance rate, include=TRUE}
-compliance_rate_t <- 'fill this in'
+# Subsetting treatment group
+treatment_group <- d[Assignment == "Treatment"]
+
+# Estimating compliance rate
+compliance_rate_t <-  mean(treatment_group$Treated == "Yes")
+cat("compliance_rate_t:", compliance_rate_t)
 ```
 
-**Answer:** ...
+**Answer:** The proportion of compliers in the treatment group can be calculated by taking the total number of those treated if assigned to the treatment group, by the total number of those assigned to Treatment. The compliance rate for the treatment group here is `r round(compliance_rate_t, 4)`
 
 ## Estimate the compliance rate using the control group
 C. Estimate the proportion of compliers by using the data on the placebo group.  Provide a short narrative using inline R code.
 
 ```{r placebo group compliance rate, include=TRUE}
-compliance_rate_p <- 'fill this in'
+# Subsetting placebo group
+placebo_group <- d[Assignment == "Placebo"]
+
+# Estimating compliance rate
+compliance_rate_p <- mean(placebo_group$Treated == "Yes")
+cat("compliance_rate_p:", compliance_rate_p)
+
 ```
 
-**Answer:** ...
+**Answer:** The proportion of compliers in the placebo group can be calculated by taking the total number of those treated if assigned to the placebo group, by the total number of those assigned to Placebo The compliance rate for the treatment group here is `r round(compliance_rate_p, 4)`
 
 ## Compare these compliance rates
 Are the two compliance rates statistically significantly different from each other? Provide *a test* -- this means that you cannot simply "look at" or "eyeball" the coefficients and infer some conclusion -- and a description about why you chose that particular test, and why you chose that particular set of data. 
 
 ```{r proportions difference, include=TRUE}
-proportions_difference_test <- 'fill this in'
+# Getting counts of compliers in each group
+n_treat <- nrow(d[Assignment == "Treatment"])
+x_treat <- sum(d[Assignment == "Treatment"]$Treated == "Yes")
+
+n_placebo <-nrow(d[Assignment == "Placebo"])
+x_placebo <- sum(d[Assignment == "Placebo"]$Treated == "Yes")
+
+# Conducting two-sample proportions test
+proportions_difference_test <- prop.test(c(x_treat, x_placebo), c(n_treat, n_placebo))
+proportions_difference_test
 ```
 
-**Answer:** ...
+**Answer:** The estimated compliance rate for the treatment group is `r round(compliance_rate_t, 4)` and for the placebo group it is `r round(compliance_rate_p, 4)`. Because we are comparing two independent compliance rates as proportions, we can use a two-sample proportions test to evaluate if the proportions are significantly different from each other. Conducting a two-sample proportion test shows that the difference in compliance rates between the two groups is statistically significant (p $\approx$ `r round(proportions_difference_test$p.value, 4)`), suggesting the treatment group had a higher compliance rate than the placebo group. The 95% confidence interval for the difference in compliance rates is [`r round(proportions_difference_test$conf.int[1], 4)`,`r round(proportions_difference_test$conf.int[2], 4)`].
+
 
 ## Evaluate assumptions
 What critical assumption does this comparison of the two groups' compliance rates test? Given what you learn from the test, how do you suggest moving forward with the analysis for this problem? 
 
-**Answer:** ...
+**Answer:** The comparison of the two groups' compliance rates tests whether the treatment assignment actually affects who receives the intervention. The statistically significant difference between the treatment and placebo group compliance rates suggests that group assignment successfully increased the receipt of treatment. Since compliance is not perfect, we should estimate and analyze the CACE to estimate the effect of actual treatment among compliers.
 
 ## Compliers average treatement effect... of the placebo?
 Estimate the CACE of receiving the placebo. Is the estimate consistent with the assumption that the placebo has no effect on turnout?
 
 ```{r cace of placebo, include=TRUE}
-cace_estimate <- 'fill this in'
+# Subsetting Baseline group
+baseline_group <- d[Assignment == "Baseline"]
+
+# Calculating the ITT for placebo turnout vs. baseline turnout
+itt_placebo <- mean(placebo_group$Turnout) - mean(baseline_group$Turnout)
+
+# Caclculating the CACE estimate for the placebo group
+cace_estimate <- itt_placebo / compliance_rate_p
+cat("cace_estimate:", cace_estimate)
 ```
 
-**Answer:** ...
+**Answer:** The estimated CACE of receiving the placebo is `r round(cace_estimate, 4)`, which is slightly negative, but close to zero. This CACE value is consistent with the assumption that the placebo message has no effect on voter turnout.
 
 ## Diference in means estimator
-Using a difference in means (i.e. not a linear model), compute the ITT using the appropriate groups' data. Then, divide this ITT by the appropriate compliance rate to produce an estiamte the CACE.  Provide a short narrative using inline R code.    
+Using a difference in means (i.e. not a linear model), compute the ITT using the appropriate groups' data. Then, divide this ITT by the appropriate compliance rate to produce an estimate the CACE.  Provide a short narrative using inline R code.    
 
 ```{r cace through means, include=TRUE}
-itt        <- 'fill this in'
-cace_means <- 'fill this in'  
+# Calculating the ITT for treatment turnout vs. baseline turnout
+itt        <- mean(treatment_group$Turnout) - mean(baseline_group$Turnout)
+
+# Calculating the CACE estimate for the treatment group
+cace_means <- itt / compliance_rate_t
+cat("cace_means:", cace_means)
 ```
 
-**Answer:** ...
+**Answer:** The estimated ITT of being assigned to the treatment group is `r round(itt, 4)`. After dividing this ITT by the compliance rate (`r round(compliance_rate_t, 4)`), the CACE is `r round(cace_means, 4)`. This CACE represents the estimated effect of actually receiving the treatment on voter turnout among compliers.
+
 
 ## Linear model estimator
 Use two separate linear models to estimate the CACE of receiving the treatment by first estimating the ITT and then dividing by $ITT_{D}$. Use the `coef()` extractor and in line code evaluation to write a descriptive statement about what you learn after your code. 
 
 ```{r itt / d, include=TRUE}
-itt_model   <- 'fill this in'
-itt_d_model <- 'fill this in'
+# Creating ITT model from the effect of assignment on turnout
+itt_model   <- lm(Turnout ~ as.numeric(Assignment == "Treatment"), data = d)
+
+# Creating ITT model from the effect of assignment on actually receiving treatment
+itt_d_model <- lm(as.numeric(Treated == "Yes") ~ as.numeric(Assignment == "Treatment"), data = d)
+
+# Extracting coefficients from each model
+itt_Y <- coef(itt_model)[2]
+itt_D <- coef(itt_d_model)[2]
+
+# Computing CACE from coefficients
+cace_lm <- itt_Y / itt_D
+
+cat("itt_Y:", itt_Y, "\n")
+cat("itt_D:", itt_D, "\n")
+cat("cace_lm:", cace_lm)
 ```
 
-**Answer:** ...
+
+**Answer:** The estimated ITT of being assigned to treatment on turnout is `r round(itt_Y, 4)`, and the effect of assignment on actually receiving treatment is `r round(itt_D, 4)`. The resulting CACE is `r round(cace_lm, 4)` and represents the effect of actually receiving treatment on voter turnout among compliers. These results show that assignment slightly increases turnout (`r round(itt_Y * 100, 2)`%), but most of the effect is diluted by noncompliance. When we scale by the compliance rate of the treatment group (`r round(itt_D * 100, 2)`%), the effect of receiving the treatment increases voter turnout by `r round(cace_lm * 100, 2)`% among compliers. This confirms that the ITT underestimates the effect for the subgroup that actually received the treatment.
+
 
 ## Data subset estimator
 When a design uses a placebo group, one additional way to estiamte the CACE is possible -- subset to include only compliers in the treatment and placebo groups, and then estimate a linear model. Produce that estimate here. Provide a short narrative using inline R code.  
 
-```{r cace subset, include=TRUE} 
-cace_subset_model <- 'fill this in'
+```{r cace subset, include=TRUE}
+# Subsetting to treatment and placebo groups only
+tp_group <- d[Assignment %in% c("Treatment", "Placebo")]
+
+# Filtering for compliers only
+compliers_tp <- tp_group[Treated == "Yes"]
+
+# Creating linear model from the effect of assignment on turnout for treatment vs placebo
+cace_subset_model <- lm(Turnout ~ as.numeric(Assignment == "Treatment"), data = compliers_tp)
+
+# Extracting CACE estimate
+cace_compliers <- coef(cace_subset_model)[2]
+cat("cace_compliers:", cace_compliers)
 ```
 
-**Answer:** ...
+**Answer:** Subsetting the data by filtering for compliers within the treatment and placebo groups allows us to fit a linear model that estimates a CACE representing the estimated effect of actually receiving the treatment on voter turnout among these compliers. When we do this, we arrive at at a CACE of `r round(cace_compliers, 2)`. By using this complier-only method, we don't have to scale by compliance rate since we have already filtered for only participants who complied with their assignment.
 
 ## Evaluate estimators
 In large samples (i.e. "in expectation") when the design is carried out correctly, we have the expectation that the results from 7, 8, and 9 should be the same. Are they? If so, does this give you confidence that these methods are working well. If not, what explains why these estimators are producing different estimates? 
 
-**Answer:** ...
+**Answer:** The estimates we calculated using each method are:
+
+- 7 (`difference-in-means`): `r round(cace_means, 4)`
+- 8 `(ITT_Y/ITT_D`): `r round(cace_lm, 4)`
+- 9 (`complier-only`): `r round(cace_compliers, 4)` 
+
+Here we can see that our estimated CACE varies by each method. Since each model carries its own sets of assumptions and corresponding interpretations, variation in CACE estimates highlights the differences in these criteria, not necessarily the accuracy or effectiveness of each model. The `difference-in-means` method scales the ITT by using the treatment group to calculate compliance rates and has an effect that is diluted by noncompliers. The `ITT_Y/ITT_D` method compares two linear models: the effect on turnout / effect on treatment receipt, and accounts for noncompliance. The `complier-only` model subsets to treatment and placebo compliers and allows for direct estimates among compliers. The observed difference between these estimates are most likely due to finite sample variation, how compliers are defined, and the scaling of compliance rates.Overall, the differences among the three estimators are not egregious, with the largest difference being between the ITT/ITT_D method and the complier-only method (`r round(cace_lm - cace_compliers,4)` difference). These results suggest that while the choice of method does affect the point estimate, all three approaches provide a reasonable assessment of the effect of treatment on compliers, and using multiple methods can help strengthen confidence in the study’s conclusions.
+

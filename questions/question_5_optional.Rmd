@@ -13,6 +13,8 @@ Guan and Green report the results of a canvassing experiment conduced in Beijing
 ```
 
 ```{r read dorm data}
+library(data.table)
+
 d <- fread('../data/Guan_Green_CPS_2006.csv')
 d
 ```
@@ -29,8 +31,13 @@ Here are definitions for what is in that data:
 
 1. Estimate the ITT using a linear regression on the appropriate subset of data. Notice that there are two `NA` in the data. Just na.omit to remove these rows so that we are all working with the same data. Given the ways that randomization was conducted, what is the appropriate way to construct the standard errors? 
 
-```{r dorm itt, include=TRUE} 
-dorm_model <- 'fill this in'
+```{r dorm itt, include=TRUE}
+library(lmtest)
+library(sandwich)
+
+d_clean <- na.omit(d)
+dorm_model <- lm(turnout ~ treatment_group, data = d_clean)
+summary(dorm_model)
 ```
 
 ## Use Randomization Inference  
@@ -38,11 +45,14 @@ dorm_model <- 'fill this in'
 1. How many people are in treatment and control? Does this give you insight into how the scientists might have randomized? As usual, include a narrative sentence after your code.   
 
 ```{r people in treatment, include=TRUE}  
-n_treatment <- 'fill this in'
-n_control   <- 'fill this in'
+n_treatment <- sum(d_clean$treatment_group == 1)
+n_control   <- sum(d_clean$treatment_group == 0)
+
+cat("n_treatment:", n_treatment, "\n")
+cat("n_control:", n_control)
 ```
 
-**Narrative: ...**
+**Narrative:** There are `r n_treatment` people in the treatment group and `r n_control` in the control group. This means the treatment group is about twice as large as the control group, which suggests the randomization was most likely done at the dorm level (which likely had 2 students per dorm), versus at the student level.
 
 
 
@@ -50,16 +60,45 @@ n_control   <- 'fill this in'
 2. Write an algorithm to conduct the Randomization Inference. Be sure to take into account the fact that random assignment was clustered by dorm room.
 
 ```{r dorm room randomization inference, include=TRUE} 
-# Use this block for your work
+set.seed(123)
+
+# Calculating the observed ITT
+tau_obs <- mean(d_clean$turnout[d_clean$treatment_group == 1]) - mean(d_clean$turnout[d_clean$treatment_group == 0])
+
+# Creating number of permutations and vector to store ITT for each permutation
+n_perm <- 10000
+tau_perm <- numeric(n_perm)
+
+# Storing unique dorm IDs
+dorms <- unique(d_clean$dormid)
+
+# Looping through permutations and computing ITTs
+for (i in 1:n_perm) {
+  # Permuting treatment assignment at the dorm level
+  perm_treatment <- sample(d_clean$treatment_group[match(d_clean$dormid, dorms)])
+  
+  # Assigning permuted treatment to each student based on dorm
+  perm_group <- sapply(d_clean$dormid, function(x) perm_treatment[which(dorms == x)])
+  
+  # Computing permuted ITT
+  tau_perm[i] <- mean(d_clean$turnout[perm_group == 1]) -
+                 mean(d_clean$turnout[perm_group == 0])
+}
 ```
   
 3. What is the value that you estimate for the treatment effect?
 
-```{r dorm room ATE, include=TRUE} 
-dorm_room_cace <- 'fill this in'
+```{r dorm room ATE, include=TRUE}
+# Calculating compliance rate
+compliance_rate <- mean(d_clean$treated[d_clean$treatment_group == 1])
+
+# Calculating CACE
+dorm_room_cace <- tau_obs / compliance_rate
+
+cat("dorm_room_cace:", dorm_room_cace)
 ```
 
-**Narrative: ...**
+**Narrative:** The value for the dorm-level CACE is `r round(dorm_room_cace, 4)`. This means for students who were actually reached by the canvassers at their dorm, their probability of voting increased by roughly `r round(dorm_room_cace * 100, 2)`%. This value has adjusted the ITT for noncompliance, which can be seen by the ` r round(dorm_room_case - tau_obs, 4)` increase from the ITT to the CACE. The CACE therefore un-dilutes the the effect by accounting for students who were assigned to treatment but were not actually contacted.
 
 
 
@@ -67,10 +106,13 @@ dorm_room_cace <- 'fill this in'
 4. What are the 2.5% and 97.5% quantiles of this distribution? 
 
 ```{r dorm room ri CI, include=TRUE} 
-dorm_room_ci <- 'fill this in with a length-two vector; first number 2.5%, second number 97.5%'
+# Calculating confidence intervals from quantiles
+dorm_room_ci <- quantile(tau_perm, probs = c(0.025, 0.975))
+
+cat("dorm_room_ci: [", dorm_room_ci[1], ",", dorm_room_ci[2],"]")
 ```
 
-**Narrative: ...**
+**Narrative:** The 2.5% and 97.5% quantiles are `r round(dorm_room_ci[1], 4)` and `r round(dorm_room_ci[2], 4)`, respectively. These numbers represent the range between which the ITT values might be expected purely by chance if treatment had no effect.
 
 
 
@@ -78,28 +120,46 @@ dorm_room_ci <- 'fill this in with a length-two vector; first number 2.5%, secon
 5. What is the p-value that you generate for the test: How likely is this treatment effect to have been generated if the sharp null hypothesis were true. 
   
 ```{r dorm room ri p-value, include=TRUE} 
-p_value <- 'fill this in'
+# Calculating p-value
+p_value <- (sum(abs(tau_perm) >= abs(tau_obs)) + 1) / (n_perm + 1)
+cat("p_value:", p_value)
 ```
 
-**Narrative: ...**
+**Narrative:** The p-value generated from randomization inference is approximately `r round(p_value, 4)`. This value is far smaller than p = 0.025, so under the sharp null hypothesis of no effect, observing an effect as extreme as the one we calculated is extremely unlikely (~1 in 10,000).
 
 
 
 
 6. Assume that the leaflet (which was left in case nobody answered the door) had no effect on turnout. Estimate the CACE either using ITT and ITT_d or using a set of linear models. What is the CACE, the estimated standard error of the CACE, and the p-value of the test you conduct?  
   
-```{r dorm room cace, include=TRUE} 
-dorm_room_cace <- 'fill this in'
+```{r dorm room cace, include=TRUE}
+library(AER)
+
+# Using IV regression to estimate the CACE, using the treatment group as the IV
+dorm_room_cace <- ivreg(turnout ~ treated | treatment_group, data = d_clean)
+
+cace_summary <- summary(dorm_room_cace, diagnostics = TRUE)
+
+# Extracting coefficients for inline use
+coef_table <- cace_summary$coefficients
+
+# Extracting values for inline use
+cace_estimate <- coef_table["treated", "Estimate"]
+cace_se       <- coef_table["treated", "Std. Error"]
+cace_p        <- coef_table["treated", "Pr(>|t|)"]
+
+cace_summary
+
 ```  
 
-**Narrative: ...**
+**Narrative:** The estimated **CACE** is `r round(cace_estimate, 4)`, the **standard error** is `r round(cace_se, 4)`, and the **p-value** is $\approx$ `r round(cace_p, 4)`. Using assignment to treatment as an IV for actual contact, the CACE indicates that being contacted increases students' probability of voting by about `r round(cace_estimate * 100, 2)`%. This weak instruments test confirms that the IV of assignment to treatment is strong, which supports the valiidity of this causal estimate.
 
 
 
 
 7. What if the leaflet that was left actually *did* have an effect? Is it possible to estimate a CACE in this case? Why or why not? 
 
-**Narrative: ...**
+**Narrative:** If the leaflet itself did affect turnout, the exclusion restriction would be violated since assignment to treatment would influence voting both through contact and through receiving the leaflet (through multiple channels). In this case, assignment could no longer serve as a valid instrument and the CACE could not be estimated in a valid way. The estimated effect would conflate the impact of being contacted with the effect of simply receiving a leaflet, making it impossible to isolate the causal effect of contact alone.
 
 
 

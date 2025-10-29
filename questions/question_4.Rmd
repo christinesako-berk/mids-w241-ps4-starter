@@ -14,12 +14,16 @@ Can you replicate their findings? Let's walk through them.
 ```
 
 ```{r}
-number_of_rows <- 100000
-# number_of_rows <- Inf
+library(data.table)
+set.seed(123)
+
+# number_of_rows <- 500000
+number_of_rows <- Inf
 
 d <- data.table::fread(
-  input = 'https://people.ischool.berkeley.edu/~d.alex.hughes/data/hill_kousser_analysisFile.csv', 
-  nrows = number_of_rows)
+ input = 'https://people.ischool.berkeley.edu/~d.alex.hughes/data/hill_kousser_analysisFile.csv',
+ nrows = number_of_rows)
+
 ```
 
 ```{problem_description}
@@ -85,6 +89,9 @@ Let us start by showing some of the features about the data. There are `r format
 ```
 
 ```{r}
+library(ggplot2)
+library(dplyr)
+
 d %>% 
   ggplot() + 
   aes(x = age, color = three_party) + 
@@ -101,49 +108,122 @@ d %>%
 ```
 
 ## Simple treatment effect 
-Load the data and estimate a `lm` model that compares the rates of turnout in the control group to the rate of turnout among anybody who received *any* letter. This model combines all the letters into a single condition -- "treatment" compared to a single condition "control". Report robust standard errors, and include a narrative sentence or two after your code using inline R code, such as `r inline_reference`.  
+Load the data and estimate a `lm` model that compares the rates of turnout in the control group to the rate of turnout among anybody who received *any* letter. This model combines all the letters into a single condition -- "treatment" compared to a single condition "control". Report robust standard errors, and include a narrative sentence or two after your code using inline R code, such as r inline_reference.  
 
 ```{r effect of receiving a letter, message = FALSE, warning = FALSE} 
-# Use this block for your work
+library(lmtest)
+library(sandwich)
+
+# Fitting linear model for turnout on `any_letter`
+lm_any_letter <- lm(vote ~ any_letter, data = d)
+
+# Computing robust standard errors
+robust_se_any_letter <- coeftest(lm_any_letter, vcov = vcovHC(lm_any_letter, type = "HC1"))
+robust_se_any_letter
+
 ```
 
-**Answer:** ...
+**Answer:** Sending any letter increased turnout by approximately `r round(robust_se_any_letter["any_letterTRUE", "Estimate"] * 100, 4)`%. The robust standard error is `r round(robust_se_any_letter["any_letterTRUE","Std. Error"] * 100, 4)`, and this effect was statistically significant (p $\approx$ `r round(robust_se_any_letter["any_letterTRUE", "Pr(>|t|)"], 4)`). Though the effect was quite modest ( < 1%), this result aligns with Hill & Kousser's original result which concluded that sending a letter increased voter turnout. 
 
 ## Letter-specific treatment effects
 Suppose that you want to know whether different letters have different effects. To begin, what are the effects of each of the letters, as compared to control? Estimate an appropriate linear model and use robust standard errors. Provide a short narrative using inline R code. 
 
-```{r effect of receiving specific letters, warning = FALSE} 
+```{r effect of receiving specific letters, warning = FALSE}
+# Creating factor variable for treatment with "Control" as the baseline
+d[, treatment_f := factor(treatment)]
+d[, treatment_f := relevel(treatment_f, ref = "Control")]
+
+table(d$treatment_f)
+# Fitting linear model for turnout on different treatment letters
+lm_letters <- lm(vote ~ treatment_f, data = d)
+
+# Computing robust standard errors
+robust_se_letters <- coeftest(lm_letters, vcov = vcovHC(lm_letters, type = "HC1"))
+robust_se_letters
 
 ```
 
-**Answer:** ...
+**Answer:** Receiving the *Election info* letter increased turnout by approximately `r round(robust_se_letters["treatment_fElection info", "Estimate"] * 100, 4)`% (p $\approx$ `r round(robust_se_letters["treatment_fElection info", "Pr(>|t|)"], 4)`). Similarly, the *Partisan* letter increased turnout by about `r round(robust_se_letters["treatment_fPartisan", "Estimate"] * 100, 4)`% (p $\approx$ `r round(robust_se_letters["treatment_fPartisan", "Pr(>|t|)"], 4)`), and the *Top-Two info* letter by about `r round(robust_se_letters["treatment_fTop-two info", "Estimate"] * 100, 4)`% (p $\approx$ `r round(robust_se_letters["treatment_fTop-two info", "Pr(>|t|)"], 4)`). All three letters had statistically significant effects compared to the control, though each of the magnitudes were modest (< 1%).
 
 ## Test for letter-specific effects 
 Does the increased flexibilitiy of a different treatment effect for each of the letters improve the performance of the model? Test, using an F-test. What does the evidence suggest, and what does this mean about whether there **are** or **are not** different treatment effects for the different letters?
 
 ```{r f-test}
-# anova()
+# Using ANOVA to compare models
+anova_res <- anova(lm_any_letter, lm_letters)
+anova_res
 ```
 
-**Answer:** ...
+**Answer:** Using ANOVA to compare the simple model (`lm_any_letter`) to the broadened model (`lm_letters`) results in an F-statistic of `r round(anova_res$F[2], 4)` with p $\approx$ `r signif(anova_res[["Pr(>F)"]][2], 3)`. With such a high p-value, this suggests that the varied content in each type of letter did not produce statistically distinguishable effects on voter turnout.
 
 ## Compare letter-specific effects 
 Is one message more effective than the others? The authors have drawn up this design as a full-factorial design. Write a *specific* test for the difference between the *Partisan* message and the *Election Info* message. Write a *specific* test for the difference between *Top-Two Info* and the *Election Info* message. Report robust standard errors on both tests and include a short narrative statement after your estimates. 
 
 ```{r specific treatment effects, warning = FALSE}
+library(car)
 
+# Creating robust covariance matrix from the `lm_letters` model
+vcov_robust_letters <- vcovHC(lm_letters, type = "HC1")
+
+# Extracting coefficients from `lm_letters`
+coef_letters <- coef(lm_letters)
+
+# Computing difference in coefficients and resulting robust standard errors for the difference between `Partisan` and `Election info`
+diff_part_ei <- coef_letters["treatment_fPartisan"] - coef_letters["treatment_fElection info"]
+se_diff_part_ei <- sqrt(
+  vcov_robust_letters["treatment_fPartisan","treatment_fPartisan"] +
+  vcov_robust_letters["treatment_fElection info","treatment_fElection info"] -
+  2 * vcov_robust_letters["treatment_fPartisan","treatment_fElection info"]
+)
+
+# Computing difference in coefficients and resulting robust standard errors for the difference between `Top-Two info` and `Election info`
+diff_tti_ei <- coef_letters["treatment_fTop-two info"] - coef_letters["treatment_fElection info"]
+se_diff_tti_ei <- sqrt(
+  vcov_robust_letters["treatment_fTop-two info","treatment_fTop-two info"] +
+  vcov_robust_letters["treatment_fElection info","treatment_fElection info"] -
+  2 * vcov_robust_letters["treatment_fTop-two info","treatment_fElection info"]
+)
+
+# Calculating t-statistics and p-values
+t_part_ei <- diff_part_ei / se_diff_part_ei
+p_part_ei <- 2 * (1 - pnorm(abs(t_part_ei)))
+
+t_tti_ei <- diff_tti_ei / se_diff_tti_ei
+p_tti_ei <- 2 * (1 - pnorm(abs(t_tti_ei)))
+
+cat("Partisan vs. Election info:", "\n")
+cat("difference in coefficients:", diff_part_ei, "\n")
+cat("robust se:", se_diff_part_ei, "\n")
+cat("t:", t_part_ei, "\n")
+cat("p-value:", p_part_ei, "\n")
+cat("\n")
+cat("Top-Two info vs. Election info:", "\n")
+cat("difference in coefficients:", diff_tti_ei, "\n")
+cat("robust se:", se_diff_tti_ei, "\n")
+cat("t:", t_tti_ei, "\n")
+cat("p-value:", p_tti_ei, "\n")
 ```
 
-**Answer:** ...
+**Answer:** Conducting specific pairwise tests for different effects between letters give the following results:
+
+- *Partisan* vs *Election info*: **difference in coefficients** = `r round(diff_part_ei * 100, 4)`%, **robust SE** = `r round(se_diff_part_ei * 100, 4)`, **t** = `r round(t_part_ei, 4)`, **p** $\approx$ `r signif(p_part_ei, 4)`  
+- *Top-Two info* vs *Election info*: **difference in coefficients** = `r round(diff_tti_ei * 100, 4)`%, **robust SE** = `r round(se_diff_tti_ei * 100, 4)`, **t** = `r round(t_tti_ei, 4)`, **p** $\approx$ `r signif(p_tti_ei, 4)`
+
+
+While both tests show a small difference in coefficients for each comparison, both tests yield very high p-values, which suggests that being given any one specific variation of a letter does not make a statistically significant difference in voter turnout. This means sending any of the three types of letters appears to have a similar impact on voter turnout.
+
 
 ## Count the number of blocks
 **Blocks? We don't need no stinking blocks?**  The blocks in this data are defined in the `block.num` variable (which you may have renamed). There are a *many* of blocks in this data, none of them are numerical -- they're all category indicators. How many blocks are there? 
 
 ```{r count blocks, include=TRUE}
 
+# Counting the number of unique blocks
+num_blocks <- length(unique(d$block))
+cat("num_blocks:", num_blocks)
 ```
 
-**Answer:** ...
+**Answer:** The number of blocks in our dataset is `r num_blocks`
 
 ## Add block fixed effects
 **SAVE YOUR CODE FIRST** but then try to estimate a `lm` that evaluates the effect of receiving *any letter*, and includes this block-level information. What happens? Why do you think this happens? If this estimate *would have worked* (that's a hint that we don't think it will), what would the block fixed effects have accomplished?
@@ -160,30 +240,61 @@ Is one message more effective than the others? The authors have drawn up this de
 ##   - In the first chain of this data.table, we are scoping only to the columns that we will use in the model;
 ##   - In the second, we are estimating the model
 model_block_fx  <- d[ , .(vote, any_letter, block)][ , lm(vote ~ any_letter + factor(block))]
+model_block_fx
 ```
 
-**Answer:** ...
+**Answer:** Because there are ~4M rows and ~380 blocks, the resulting matrix from trying to compute the model for each block is outstandingly complex and computationally intensive. Conceptually, since each block might have its own baseline turnout rate, including `factor(block)` in the model controls for block-specific effects. This would help mitigate confounding due to differences in turnout across blocks. The resulting coefficient on `any_letter` would measure the effect of receiving a letter within each block, avoiding confounding different baseline turnout rates across blocks.
 
 ## A clever work-around? 
 Even though we can't estimate this fixed effects model directly, we can get the same information and model improvement if we're *just a little bit clever*. Create a new variable that is the *average turnout within a block* and attach this back to the data.table. Use this new variable in a regression that regresses voting on `any_letter` and this new `block_average`. Then, using an F-test, does the increased information from all these blocks improve the performance of the *causal* model? Use an F-test to check. 
 
 ```{r alternate approach}
+# Computing block-level average turnout
+d[, block_average := mean(vote), by = block]
 
+# Fitting a model that includes 'any_letter' and 'block_average'
+lm_block_avg <- lm(vote ~ any_letter + block_average, data = d)
+
+# Using ANOVA to compare models
+anova_res2 <- anova(lm_any_letter, lm_block_avg)
+anova_res2
 ```
 
-**Answer:** ...
+**Answer:** Using ANOVA to compare the simple model to the block-adjusted model gives an F statistic of `r round(anova_res2$F[2], 4)` with p $\approx$ `r signif(anova_res2[["Pr(>F)"]][2], 4)`. This very large and highly significant F-statistic shows that adding the `block_avg` drastically improves the model fit when compared to the simple model. This makes sense since  `block_average` acts as a proxy for block fixed effects, which controls for the potentially large differences in baseline voter turnout across blocks. The resulting model that includes this proxy is able to isolate the treatment effect within blocks, providing a more precise estimate of the treatment effect of receiving any letter.
 
 ## Does cleverness create a bad-control? 
 Doesn't this feel like using a bad-control in your regression? Has the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Have the standard errors on the treatment coefficient changed from when you didn't include the `block_average` measure to when you did? Why is this OK to do?
 
 ```{r compare models}
-# stargazer(
-#   fill in with your models
-#   type = 'text'
-# )
+library(stargazer)
+
+# Creating Stargazer table
+stargazer(
+  lm_any_letter,
+  lm_block_avg,
+  type = 'text',
+  column.labels = c("Simple model", "Block-adjusted model"),
+  dep.var.labels = "vote",
+  single.row = TRUE
+)
+
+# Creating variables for easy extraction in markdown
+# Isolating treatment coefficients
+coef_simple <- coef(lm_any_letter)["any_letterTRUE"]
+coef_block <- coef(lm_block_avg)["any_letterTRUE"]
+
+# Isolating standard errors
+se_simple <- summary(lm_any_letter)$coefficients["any_letterTRUE", "Std. Error"]
+se_block <- summary(lm_block_avg)$coefficients["any_letterTRUE", "Std. Error"]
+se_block_avg <- summary(lm_block_avg)$coefficients["block_average", "Std. Error"]
+
+
+# Isolating R-squared
+r2_simple <- summary(lm_any_letter)$r.squared
+r2_block <- summary(lm_block_avg)$r.squared
 ```
 
-**Answer:** ...
+**Answer:** Including `block_average` in the regression is not a "bad control" because it captures pre-treatment, averaged block-level baseline turnout rates (not post-treatment measures). The treatment coefficient and standard errors on `any_letter` remain the same across both models (coefficients: `r round(coef_simple, 4)` $\approx$ `r round(coef_block, 3)`,  standard errors: `r round(se_simple, 3)` $\approx$ `r round(se_block, 3)`), which indicates that the point estimate and precision of the treatment effect remain unchanged when adding the averaged block-level effects. Comparing the models, we can see that adding accounting for the blocks helps explain a great deal of variation and greatly improves model fit (R^2 increases from `r round(r2_simple, 3)` to `r round(r2_block, 3)`). In addition, the large coefficient on `block_average` (`r round(coef(lm_block_avg)["block_average"], 3)` with se = `r round(se_block_avg, 3)`) shows that it is a very strong predictor in voting behavior.
 
 ```{r plot assessing good/bad control, include=FALSE}
 setkeyv(x = d, cols = 'block')
